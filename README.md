@@ -2,11 +2,16 @@
 
 Live site: https://ankitkumar8476843288.github.io/
 
-## Key Features
-- **Display & Eye Comfort Modes** (in the `⋮` 3-dot menu): Light Mode, Night Mode, Eye Care Mode (Warm Sepia), Warm Night Mode, Blue-Light Filter slider, and Text Size (`A-` / `A` / `A+`).
-- **Kiran-Style 4-Step Hindi Explanations** (default Hindi with `हिंदी | EN | दोनों` toggle, `🔊 Read Aloud`, and simple Hindi tutor summary).
-- **36 Verified Questions & 13 Chapter Folders** across English, GK, Math, and Reasoning, plus Quick Revision Cheat Sheets.
-- **Practice & Mock Exam Modes** with countdown timer, SSC/IBPS negative marking, Question Palette (`▦ Grid`), Bookmarks, Flags, Personal Notes, Progress Analytics, and Mistake Bank (silent auto-save & auto-master on retry).
-- **Admin Panel** (inside the `⋮` 3-dot menu): Manage Folders & Questions (Search/Edit/Delete), Smart MCQ Paste Extractor, Dual-Engine AI Answer & Hindi Explanation Generator (Gemini API BYOK / OpenAI-Compatible / Free Prompt Copy-Paste / Offline Smart Solver), Batch Hindi Auto-Explain, Bulk JSON Import/Export, and optional local UI PIN lock.
+## Question Bank (6,621 Total Questions • 27 Chapters)
+- **All 6,585 questions** imported from the ExamForge Studio backup into `questions-bank.js` (~631 KB gzipped, zero `localStorage` overflow!), merged with 36 built-in bilingual SSC/IBPS starter questions across English, GK, Math, and Reasoning.
+- **2,613 questions** with verified answers (`2,509 MCQs` + `104 Question Tag` fill-in-the-blank).
+- **1,651 questions** with Kiran-style 4-step Hindi explanations right out of the box.
+- **4,007 pending-answer MCQs** clearly labeled for practice & 1-click AI solving (never faking wrong answer keys!).
 
-> Note: All student progress and optional BYOK API keys stay locally in the user's browser (`localStorage`). Never commit or hardcode private API keys into a public repository.
+## Key Features
+- **Display & Eye Comfort Modes** (`⋮` menu): Light, Night, Eye Care (Warm Sepia), Warm Night, Blue-Light Filter slider, Text Size (`A-` / `A` / `A+`).
+- **Kiran-Style 4-Step Hindi Explanations** (`हिंदी | EN | दोनों` toggle, `🔊 Read Aloud`, simple Hindi tutor).
+- **Practice & Mock Exam Modes** with countdown timer, SSC/IBPS negative marking, Question Palette, Bookmarks, Flags, Personal Notes, Progress Analytics, Mistake Bank (silent auto-save & auto-master on retry).
+- **Admin Panel** (`⋮` menu): Paginated Question Bank Manager (Search, Status Filter, Edit/Delete), Smart MCQ Paste Extractor, Dual-Engine AI Generator (Gemini API BYOK / OpenAI-Compatible / Free Prompt Copy-Paste / Offline Smart Solver), Batch Hindi Auto-Explain (up to 50/run per folder), JSON Import/Export, optional local UI PIN lock.
+
+> Note: Student progress and optional BYOK API keys stay locally in the browser (`localStorage`). Never hardcode private API keys into a public repository.
