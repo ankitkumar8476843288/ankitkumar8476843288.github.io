@@ -1601,6 +1601,64 @@
       flex-direction: column;
       gap: 6px;
     }
+
+    /* Large Question Bank, Text Fill-In & Pagination */
+    .text-answer-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 14px;
+      border-radius: 15px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border);
+    }
+    .text-answer-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .text-answer-row input { flex: 1; min-width: 190px; }
+    .text-feedback {
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .text-feedback.ok { background: var(--success-soft); color: var(--success-text); border: 1px solid var(--success-border); }
+    .text-feedback.bad { background: var(--danger-soft); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .folder-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: -2px;
+    }
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .pending-banner {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .admin-filter-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .admin-filter-3 { grid-template-columns: 1.2fr 1.1fr 1.3fr; } }
   </style>
 </head>
 <body>
@@ -1936,7 +1994,9 @@
             <button type="button" data-count="5" class="count-pill btn-anim">5</button>
             <button type="button" data-count="10" class="count-pill btn-anim">10</button>
             <button type="button" data-count="15" class="count-pill btn-anim">CHSL 15</button>
+            <button type="button" data-count="20" class="count-pill btn-anim">20</button>
             <button type="button" data-count="25" class="count-pill btn-anim">CGL 25</button>
+            <button type="button" data-count="50" class="count-pill btn-anim">50</button>
             <button type="button" data-count="all" class="count-pill btn-anim">All</button>
             <div class="custom-count-box">
               <span style="font-size:0.75rem;font-weight:700;color:var(--text-muted);" data-i18n="custom">Custom:</span>
@@ -1945,9 +2005,10 @@
           </div>
         </div>
 
-        <div class="setup-options-grid">
+        <div class="setup-options-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
           <label class="check-row"><input id="opt-shuffle-q" type="checkbox" checked /> <span data-i18n="shuffleQ">Shuffle question order</span></label>
           <label class="check-row"><input id="opt-unattempted" type="checkbox" /> <span data-i18n="unattemptedOnly">Unattempted questions only</span></label>
+          <label class="check-row"><input id="opt-answered-only" type="checkbox" checked /> <span>केवल उत्तर वाले प्रश्न (Verified only)</span></label>
         </div>
 
         <div class="row-between" style="padding-top:12px;border-top:1px solid var(--border);">
@@ -2034,6 +2095,18 @@
 
           <h2 id="q-text" class="question-text"></h2>
 
+          <div id="pending-ans-banner" class="pending-banner hidden">
+            <span>🤖 इस प्रश्न का उत्तर अभी बैंक में पेंडिंग है — अभ्यास करें या AI से हल निकालें।</span>
+            <button id="quiz-ai-solve-btn" type="button" class="btn-ai btn-anim" style="padding:5px 11px;font-size:0.74rem;">✨ AI से हल देखें</button>
+          </div>
+          <div id="text-answer-box" class="text-answer-box hidden">
+            <label class="field-label" for="text-answer-input" style="margin:0;">अपना उत्तर टाइप करें (Fill in the blank / Question Tag)</label>
+            <div class="text-answer-row">
+              <input id="text-answer-input" type="text" class="input" placeholder="उदा: does she / isn't he" autocomplete="off" />
+              <button id="text-check-btn" type="button" class="btn-primary btn-anim" style="padding:8px 15px;">Check ✓</button>
+            </div>
+            <div id="text-feedback" class="text-feedback hidden"></div>
+          </div>
           <div id="options-box" class="options-list"></div>
 
           <!-- Show Answer + Personal Note Controls -->
@@ -2070,7 +2143,7 @@
         </div>
 
         <p class="shortcut-hint">
-          Shortcuts: <kbd>1–4</kbd> Select option • <kbd>Enter</kbd> Save &amp; Next • <kbd>←</kbd>/<kbd>→</kbd> Navigate • <kbd>S</kbd> Show Answer • <kbd>B</kbd> Bookmark • <kbd>F</kbd> Flag
+          Shortcuts: <kbd>1–5</kbd> Select option • <kbd>Enter</kbd> Save &amp; Next • <kbd>←</kbd>/<kbd>→</kbd> Navigate • <kbd>S</kbd> Show Answer • <kbd>B</kbd> Bookmark • <kbd>F</kbd> Flag
         </p>
       </div>
 
@@ -2478,11 +2551,25 @@
           </div>
           <div class="progress-track"><div id="batch-progress-fill" class="progress-fill" style="width:0%;"></div></div>
         </div>
-        <div class="form-grid-2">
+        <div class="admin-filter-3">
           <select id="admin-q-folder-filter" class="select"></select>
-          <input id="admin-q-search" type="search" class="input" placeholder="Search question text..." />
+          <select id="admin-q-status-filter" class="select">
+            <option value="all">सभी प्रश्न (All Status)</option>
+            <option value="has_ans">उत्तर सहित (Verified)</option>
+            <option value="needs_ans">उत्तर बाकी (Pending)</option>
+            <option value="has_hi">हिंदी व्याख्या सहित</option>
+            <option value="missing_hi">हिंदी व्याख्या बाकी</option>
+          </select>
+          <input id="admin-q-search" type="search" class="input" placeholder="प्रश्न खोजें (Search text)..." />
         </div>
         <div id="admin-questions-list" class="q-manage-list"></div>
+        <div id="admin-q-pagination" class="pagination-bar">
+          <span id="admin-q-page-info">Showing 0–0 of 0</span>
+          <div class="row">
+            <button id="admin-q-prev" type="button" class="btn-secondary btn-anim" style="padding:5px 11px;font-size:0.75rem;">← Prev</button>
+            <button id="admin-q-next" type="button" class="btn-secondary btn-anim" style="padding:5px 11px;font-size:0.75rem;">Next →</button>
+          </div>
+        </div>
       </div>
 
       <!-- 5. Bulk JSON Import (Paste or Upload File) -->
@@ -2517,6 +2604,7 @@
     </footer>
   </div>
 
+  <script src="./questions-bank.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
@@ -3304,7 +3392,13 @@
         filterType: 'mix',   // 'mix' | 'subject' | 'folder' | 'mistakes' | 'bookmarks'
         filterValue: 'All',
         sessionMode: 'practice', // 'practice' | 'exam'
-        countMode: 'all',
+        countMode: '20',
+        customQuestions: [],
+        editedBankMap: {},
+        deletedBankIds: [],
+        textDrafts: {},
+        adminPage: 1,
+        adminPageSize: 50,
         isReviewMode: false,
         reviewFilter: 'all',
         sessionFull: [],
@@ -3348,6 +3442,27 @@
       /* ---------------- HELPERS ---------------- */
       function byId(id) { return document.getElementById(id); }
       function normalizeKey(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+      function getStaticBank() { return (window.EXAMGURU_BANK && Array.isArray(window.EXAMGURU_BANK.questions)) ? window.EXAMGURU_BANK : { folders: [], questions: [] }; }
+      var staticIdSet = {};
+      function rebuildStaticIdSet() {
+        staticIdSet = {};
+        SAMPLE_QUESTIONS.forEach(function (q) { staticIdSet[q.id] = true; });
+        getStaticBank().questions.forEach(function (q) { staticIdSet[q.id] = true; });
+      }
+      function hasVerifiedAnswer(q) {
+        if (!q) return false;
+        if (q.type === 'text') return Boolean(q.ansText && String(q.ansText).trim());
+        return typeof q.ans === 'number' && q.ans >= 0 && Array.isArray(q.opts) && q.ans < q.opts.length;
+      }
+      function checkTextAnswer(userVal, ansText) {
+        var normAns = function (s) {
+          return String(s || '').toLowerCase().replace(/[?.!,]/g, '').replace(/\s+/g, ' ').trim();
+        };
+        var u = normAns(userVal);
+        if (!u) return false;
+        var variants = String(ansText || '').split(/\s*\/\s*|\s+or\s+/i).map(normAns).filter(Boolean);
+        return variants.some(function (v) { return v === u; });
+      }
       function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
       function todayKey() {
         var d = new Date();
@@ -3530,13 +3645,57 @@
         return { addedF: addedF, addedQ: addedQ };
       }
 
+      function rebuildMergedBank(savedFolders) {
+        rebuildStaticIdSet();
+        var bank = getStaticBank();
+        var deleted = {};
+        (state.deletedBankIds || []).forEach(function (id) { deleted[id] = true; });
+        var edited = state.editedBankMap || {};
+
+        // Merge folders: defaults + ExamForge bank folders + saved custom folders (deduped by normalized name)
+        var fList = [];
+        var fSeen = {};
+        function pushFolder(f) {
+          if (!f || !f.name) return;
+          var k = normalizeKey(f.name);
+          if (fSeen[k]) return;
+          fSeen[k] = true;
+          fList.push(clone(f));
+        }
+        (bank.folders || []).forEach(pushFolder);
+        DEFAULT_FOLDERS.forEach(pushFolder);
+        (savedFolders || []).forEach(pushFolder);
+        state.folders = fList;
+
+        // Merge questions: customQuestions first (newest on top), then ExamForge bank, then built-in 36 GK/Math/Reas/Eng
+        var qList = [];
+        var qIds = {};
+        function addQ(q) {
+          if (!q || !q.id || deleted[q.id] || qIds[q.id]) return;
+          qIds[q.id] = true;
+          qList.push(edited[q.id] ? clone(edited[q.id]) : q);
+        }
+        (state.customQuestions || []).forEach(addQ);
+        (bank.questions || []).forEach(addQ);
+        SAMPLE_QUESTIONS.forEach(function (sq) { addQ(clone(sq)); });
+        state.questions = qList;
+      }
+
       function loadState() {
+        var savedFolders = [];
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             var p = JSON.parse(raw);
-            state.folders = (Array.isArray(p.folders) && p.folders.length) ? p.folders : clone(DEFAULT_FOLDERS);
-            state.questions = (Array.isArray(p.questions) && p.questions.length) ? p.questions : clone(SAMPLE_QUESTIONS);
+            savedFolders = Array.isArray(p.folders) ? p.folders : [];
+            state.customQuestions = Array.isArray(p.customQuestions) ? p.customQuestions : [];
+            state.editedBankMap = (p.editedBankMap && typeof p.editedBankMap === 'object') ? p.editedBankMap : {};
+            state.deletedBankIds = Array.isArray(p.deletedBankIds) ? p.deletedBankIds : [];
+            // Migrate any legacy non-static questions from older p.questions safely
+            if (!state.customQuestions.length && Array.isArray(p.questions) && p.questions.length) {
+              rebuildStaticIdSet();
+              state.customQuestions = p.questions.filter(function (q) { return q && q.id && !staticIdSet[q.id]; });
+            }
             state.mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
             state.bookmarks = Array.isArray(p.bookmarks) ? p.bookmarks : [];
             state.notes = (p.notes && typeof p.notes === 'object') ? p.notes : {};
@@ -3551,23 +3710,25 @@
             state.announcement = String(p.announcement || '');
             state.adminPin = String(p.adminPin || '');
           } else {
-            state.folders = clone(DEFAULT_FOLDERS);
-            state.questions = clone(SAMPLE_QUESTIONS);
-            state.announcement = 'नया अपडेट! सभी 36 प्रश्नों की किरण-स्टाइल हिंदी व्याख्या + Admin में AI से उत्तर निकालने की सुविधा तैयार है।';
+            state.announcement = '🎉 6,600+ SSC & IBPS प्रश्न लाइव! 2,600+ उत्तर-सहित प्रश्न और 1,650+ किरण-स्टाइल हिंदी व्याख्या तैयार हैं।';
           }
-        } catch (err) {
-          state.folders = clone(DEFAULT_FOLDERS);
-          state.questions = clone(SAMPLE_QUESTIONS);
+        } catch (err) {}
+        rebuildMergedBank(savedFolders);
+        if (!state.announcement) {
+          state.announcement = '🎉 6,600+ SSC & IBPS प्रश्न लाइव! 2,600+ उत्तर-सहित प्रश्न और 1,650+ किरण-स्टाइल हिंदी व्याख्या तैयार हैं।';
         }
         backfillBuiltinHindi();
       }
 
       function saveState() {
         try {
+          // Keep localStorage tiny by storing ONLY user folders, customQuestions, and bank edits/deletes!
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             folders: state.folders,
-            questions: state.questions,
-            mistakes: state.mistakes,
+            customQuestions: state.customQuestions,
+            editedBankMap: state.editedBankMap,
+            deletedBankIds: state.deletedBankIds,
+            mistakes: state.mistakes.slice(0, 500),
             bookmarks: state.bookmarks,
             notes: state.notes,
             attemptedMap: state.attemptedMap,
@@ -3581,7 +3742,9 @@
             announcement: state.announcement,
             adminPin: state.adminPin
           }));
-        } catch (err) {}
+        } catch (err) {
+          console.warn('Storage save skipped:', err);
+        }
       }
 
       /* ---------------- DAY STREAK & ACTIVITY ---------------- */
@@ -3823,7 +3986,15 @@
         byId('setup-subtitle').textContent = type === 'folder'
           ? 'Practice questions from the ' + value + ' chapter.'
           : 'Configure your practice mode & question count.';
-        byId('setup-available-badge').textContent = pool.length + ' Available';
+        var withAnsCnt = pool.filter(hasVerifiedAnswer).length;
+        var ao = byId('opt-answered-only');
+        if (ao) {
+          ao.checked = (withAnsCnt > 0);
+          ao.disabled = (withAnsCnt === 0);
+        }
+        byId('setup-available-badge').textContent = withAnsCnt < pool.length
+          ? (pool.length + ' Q (' + withAnsCnt + ' उत्तर सहित)')
+          : (pool.length + ' Available');
         byId('header-subtitle').textContent = (type === 'mix' ? 'Mix Mode' : value) + ' • Setup';
         var ci = byId('custom-count-input');
         ci.max = String(Math.max(1, pool.length));
@@ -3840,10 +4011,20 @@
 
       function startPractice(forceAll, customPool, labelOverride) {
         var pool = customPool ? customPool.slice() : getFilteredPool();
+        var answeredOnly = !customPool && byId('opt-answered-only') && byId('opt-answered-only').checked;
+        if (answeredOnly || state.sessionMode === 'exam') {
+          var verPool = pool.filter(hasVerifiedAnswer);
+          if (verPool.length) {
+            pool = verPool;
+          } else if (state.sessionMode === 'exam') {
+            showToast('इस फ़ोल्डर में अभी उत्तर-सहित प्रश्न नहीं हैं — Practice Mode में AI से हल करें।', 'error');
+            return;
+          }
+        }
         if (!customPool && byId('opt-unattempted').checked && state.filterType !== 'mistakes') {
           var fresh = pool.filter(function (q) { return !state.attemptedMap[q.id]; });
           if (fresh.length) pool = fresh;
-          else showToast('All questions attempted! Showing full set.', 'info');
+          else showToast('सभी प्रश्न हल हो चुके हैं! पूरा सेट दिखा रहा हूँ।', 'info');
         }
         if (!pool.length) {
           showToast('No questions found in this selection yet.', 'error');
@@ -3876,6 +4057,7 @@
         state.saved = {};
         state.revealed = {};
         state.markedReview = {};
+        state.textDrafts = {};
         state.isReviewMode = false;
         state.reviewFilter = 'all';
 
@@ -3959,6 +4141,11 @@
             pills +
           '</div>' + body;
 
+        if (q.type === 'text' && q.ansText) {
+          htmlStr += '<div style="margin-top:4px;font-size:0.84rem;font-weight:800;color:var(--success-text);">✓ सही उत्तर: ' + escapeHtml(q.ansText) + '</div>';
+        } else if (q.ans === null && q.ansText) {
+          htmlStr += '<div style="margin-top:4px;font-size:0.82rem;font-weight:700;color:var(--warning-text);">ℹ️ संदर्भ उत्तर: ' + escapeHtml(q.ansText) + '</div>';
+        }
         if (noteText) {
           htmlStr += '<div style="margin-top:4px;padding-top:6px;border-top:1px dashed var(--border-strong);font-size:0.8rem;"><strong>📝 आपका नोट:</strong> ' + escapeHtml(noteText) + '</div>';
         }
@@ -4507,9 +4694,12 @@
           byId('save-hint').textContent = 'Mock Mode: Answers unlock after Submit.';
         } else {
           byId('toggle-answer-btn').classList.remove('hidden');
-          byId('q-status').textContent = isSaved
-            ? (draftPick === q.ans ? 'Saved • Correct' : 'Saved • Incorrect')
-            : 'Select an option freely before saving';
+          var qHasAns = hasVerifiedAnswer(q);
+          byId('q-status').textContent = !qHasAns
+            ? 'Practice Only (उत्तर पेंडिंग)'
+            : (isSaved
+              ? ((q.type === 'text' ? checkTextAnswer(state.textDrafts[q.id], q.ansText) : draftPick === q.ans) ? 'Saved • Correct' : 'Saved • Incorrect')
+              : (q.type === 'text' ? 'Type answer & click Check' : 'Select an option freely before saving'));
           byId('save-hint').textContent = 'Change options freely until you save.';
         }
 
@@ -4530,35 +4720,63 @@
         byId('note-toggle-label').textContent = noteText ? 'Edit Note' : 'Add Note';
         byId('q-note-input').value = noteText;
 
-        // Render Options
+        var isTextQ = (q.type === 'text');
+        var hasAns = hasVerifiedAnswer(q);
+        var pendingBanner = byId('pending-ans-banner');
+        var textBox = byId('text-answer-box');
         var box = byId('options-box');
-        box.innerHTML = '';
-        var letters = ['A', 'B', 'C', 'D'];
-        (q.opts || []).forEach(function (optText, i) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          var cls = 'option-btn';
-          if (isRevealed) {
-            if (i === q.ans) cls += ' correct';
-            else if (draftPick === i && i !== q.ans) cls += ' wrong';
-            else cls += ' dimmed';
-          } else if (isSaved && !isExamActive) {
-            if (draftPick === i && i === q.ans) cls += ' correct';
-            else if (draftPick === i && i !== q.ans) cls += ' wrong';
-            else cls += ' dimmed';
-          } else if (draftPick === i) {
-            cls += ' selected';
+
+        pendingBanner.classList.toggle('hidden', isTextQ || hasAns);
+        textBox.classList.toggle('hidden', !isTextQ);
+        box.classList.toggle('hidden', isTextQ);
+
+        if (isTextQ) {
+          var inp = byId('text-answer-input');
+          var fb = byId('text-feedback');
+          inp.value = state.textDrafts[q.id] || '';
+          inp.disabled = state.isReviewMode || (!isExamActive && isSaved);
+          byId('text-check-btn').disabled = state.isReviewMode || (!isExamActive && isSaved);
+          if ((isSaved || isRevealed) && hasAns) {
+            var isOk = checkTextAnswer(state.textDrafts[q.id] || '', q.ansText);
+            fb.className = 'text-feedback ' + (isOk ? 'ok' : (state.textDrafts[q.id] ? 'bad' : 'ok'));
+            fb.textContent = isOk
+              ? ('✓ बिल्कुल सही! सही उत्तर: ' + q.ansText)
+              : (state.textDrafts[q.id] ? ('✗ आपका उत्तर: ' + state.textDrafts[q.id] + ' | सही उत्तर: ' + q.ansText) : ('सही उत्तर: ' + q.ansText));
+            fb.classList.remove('hidden');
+          } else {
+            fb.classList.add('hidden');
           }
-          btn.className = cls;
-          btn.innerHTML = '<span class="opt-letter">' + (letters[i] || (i + 1)) + '</span><span style="flex:1;">' + escapeHtml(optText) + '</span>';
-          btn.addEventListener('click', function () {
-            if (state.isReviewMode) return;
-            if (!isExamActive && state.saved[q.id]) return;
-            state.answers[q.id] = i;
-            renderQuestion();
+          box.innerHTML = '';
+        } else {
+          // Render MCQ Options (supports 3, 4, or 5 options cleanly!)
+          box.innerHTML = '';
+          var letters = ['A', 'B', 'C', 'D', 'E'];
+          (q.opts || []).forEach(function (optText, i) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var cls = 'option-btn';
+            if (isRevealed && hasAns) {
+              if (i === q.ans) cls += ' correct';
+              else if (draftPick === i && i !== q.ans) cls += ' wrong';
+              else cls += ' dimmed';
+            } else if (isSaved && hasAns && !isExamActive) {
+              if (draftPick === i && i === q.ans) cls += ' correct';
+              else if (draftPick === i && i !== q.ans) cls += ' wrong';
+              else cls += ' dimmed';
+            } else if (draftPick === i) {
+              cls += ' selected';
+            }
+            btn.className = cls;
+            btn.innerHTML = '<span class="opt-letter">' + (letters[i] || (i + 1)) + '</span><span style="flex:1;">' + escapeHtml(optText) + '</span>';
+            btn.addEventListener('click', function () {
+              if (state.isReviewMode) return;
+              if (!isExamActive && state.saved[q.id]) return;
+              state.answers[q.id] = i;
+              renderQuestion();
+            });
+            box.appendChild(btn);
           });
-          box.appendChild(btn);
-        });
+        }
 
         // Render Kiran-Style 4-Step Explanation (Hindi Default + Bilingual + Read Aloud + AI Simple Tutor)
         var expBox = byId('exp-box');
@@ -4578,6 +4796,22 @@
         var q = state.session[state.idx];
         if (!q || state.isReviewMode) return;
         if (state.sessionMode === 'exam') return; // In exam mode, grade on submit
+        if (!hasVerifiedAnswer(q)) return; // Do not mis-grade pending-answer questions!
+        if (q.type === 'text') {
+          var tv = (state.textDrafts[q.id] || '').trim();
+          if (tv && !state.saved[q.id]) {
+            state.saved[q.id] = true;
+            var tOk = checkTextAnswer(tv, q.ansText);
+            recordDailyAttempt(tOk, q.id);
+            if (tOk) {
+              state.streak += 1;
+              if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+              if (state.filterType === 'mistakes') state.mistakes = state.mistakes.filter(function (m) { return m.id !== q.id; });
+            } else { state.streak = 0; recordMistakeSilently(q); }
+            saveState(); updateBadges();
+          }
+          return;
+        }
         var pick = state.answers[q.id];
         if (pick !== undefined && !state.saved[q.id]) {
           state.saved[q.id] = true;
@@ -4623,11 +4857,12 @@
           var s = q.subject || 'Other';
           if (!subjectMap[s]) subjectMap[s] = { total: 0, correct: 0, wrong: 0 };
           subjectMap[s].total += 1;
-          var pick = state.answers[q.id];
-          if (pick === undefined) {
+          if (!hasVerifiedAnswer(q)) { unanswered += 1; return; }
+          var isAttempted = q.type === 'text' ? Boolean((state.textDrafts[q.id] || '').trim()) : (state.answers[q.id] !== undefined);
+          if (!isAttempted) {
             unanswered += 1;
           } else {
-            var ok = (pick === q.ans);
+            var ok = q.type === 'text' ? checkTextAnswer(state.textDrafts[q.id], q.ansText) : (state.answers[q.id] === q.ans);
             if (!state.saved[q.id]) {
               state.saved[q.id] = true;
               recordDailyAttempt(ok, q.id);
@@ -4792,10 +5027,24 @@
           return;
         }
 
+        // Single-pass O(N) stats map so 6,600+ questions render in <3ms
+        var fStats = {};
+        state.questions.forEach(function (item) {
+          var ch = item.chapter;
+          if (!fStats[ch]) fStats[ch] = { total: 0, ans: 0, hi: 0, done: 0 };
+          var st = fStats[ch];
+          st.total += 1;
+          if (hasVerifiedAnswer(item)) st.ans += 1;
+          if (hasExpSteps(item.exp_hi)) st.hi += 1;
+          if (state.attemptedMap[item.id]) st.done += 1;
+        });
+
         visible.forEach(function (f) {
-          var qs = state.questions.filter(function (item) { return item.chapter === f.name; });
-          var done = qs.filter(function (item) { return Boolean(state.attemptedMap[item.id]); }).length;
-          var pct = qs.length > 0 ? Math.round((done / qs.length) * 100) : 0;
+          var st = fStats[f.name] || { total: 0, ans: 0, hi: 0, done: 0 };
+          var pct = st.total > 0 ? Math.round((st.done / st.total) * 100) : 0;
+          var metaTxt = st.ans === st.total && st.total > 0
+            ? (st.hi ? ('✓ ' + st.hi + ' हिंदी व्याख्या') : '✓ उत्तर सहित')
+            : (st.ans > 0 ? (st.ans + ' उत्तर सहित') : '🤖 AI अभ्यास मोड');
 
           var card = document.createElement('button');
           card.type = 'button';
@@ -4807,11 +5056,12 @@
                 '<div class="folder-name">' + escapeHtml(f.name) + '</div>' +
                 '<div class="folder-subject">' + escapeHtml(f.subject) + '</div>' +
               '</div>' +
-              '<span class="folder-qcount">' + qs.length + ' Q</span>' +
+              '<span class="folder-qcount">' + st.total + ' Q</span>' +
             '</div>' +
+            '<div class="folder-meta-row"><span>' + metaTxt + '</span><span>' + st.done + '/' + st.total + ' किया</span></div>' +
             '<div class="folder-progress-row">' +
               '<div class="folder-mini-track"><div class="folder-mini-fill" style="width:' + pct + '%;"></div></div>' +
-              '<span class="folder-pct">' + done + '/' + qs.length + ' done</span>' +
+              '<span class="folder-pct">' + pct + '%</span>' +
             '</div>';
           card.addEventListener('click', function () { openSetup('folder', f.name); });
           grid.appendChild(card);
@@ -5090,25 +5340,44 @@
 
       function renderAdminQuestions() {
         var fol = byId('admin-q-folder-filter').value || 'All';
+        var statusF = byId('admin-q-status-filter') ? byId('admin-q-status-filter').value : 'all';
         var term = normalizeKey(byId('admin-q-search').value);
         var items = state.questions.filter(function (q) {
           if (fol !== 'All' && q.chapter !== fol) return false;
+          if (statusF === 'has_ans' && !hasVerifiedAnswer(q)) return false;
+          if (statusF === 'needs_ans' && hasVerifiedAnswer(q)) return false;
+          if (statusF === 'has_hi' && !hasExpSteps(q.exp_hi)) return false;
+          if (statusF === 'missing_hi' && hasExpSteps(q.exp_hi)) return false;
           if (term && normalizeKey(q.q).indexOf(term) === -1 && normalizeKey(q.chapter).indexOf(term) === -1) return false;
           return true;
         });
-        byId('admin-q-filtered-count').textContent = items.length + ' shown';
+        var total = items.length;
+        var pageSize = state.adminPageSize || 50;
+        var maxPage = Math.max(1, Math.ceil(total / pageSize));
+        if (state.adminPage > maxPage) state.adminPage = maxPage;
+        if (state.adminPage < 1) state.adminPage = 1;
+        var start = (state.adminPage - 1) * pageSize;
+        var pageItems = items.slice(start, start + pageSize);
+
+        byId('admin-q-filtered-count').textContent = total + ' found';
+        byId('admin-q-page-info').textContent = total
+          ? ('दिख रहे हैं ' + (start + 1) + '–' + (start + pageItems.length) + ' / कुल ' + total + ' (पेज ' + state.adminPage + '/' + maxPage + ')')
+          : '0 प्रश्न';
+        byId('admin-q-prev').disabled = state.adminPage <= 1;
+        byId('admin-q-next').disabled = state.adminPage >= maxPage;
+
         var list = byId('admin-questions-list');
-        if (!items.length) {
+        if (!pageItems.length) {
           list.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:18px;">No questions match this filter.</p>';
           return;
         }
         list.innerHTML = '';
-        items.forEach(function (q) {
+        pageItems.forEach(function (q) {
           var row = document.createElement('div');
           row.className = 'admin-item-row';
           row.innerHTML =
             '<div style="min-width:0;flex:1;">' +
-              '<div style="font-size:0.7rem;font-weight:700;color:var(--accent-text);">' + escapeHtml(q.subject) + ' • ' + escapeHtml(q.chapter) + ' • Ans: ' + (['A','B','C','D'][q.ans] || 'A') + (hasExpSteps(q.exp_hi) ? ' • <span style="color:var(--success-text);">हिंदी ✓</span>' : ' • <span style="color:var(--warning-text);">हिंदी बाकी</span>') + '</div>' +
+              '<div style="font-size:0.7rem;font-weight:700;color:var(--accent-text);">' + escapeHtml(q.subject) + ' • ' + escapeHtml(q.chapter) + ' • ' + (q.type === 'text' ? ('उत्तर: ' + escapeHtml(q.ansText || 'बाकी')) : (typeof q.ans === 'number' ? ('Ans: ' + (['A','B','C','D','E'][q.ans] || (q.ans+1))) : '<span style="color:var(--warning-text);">उत्तर बाकी</span>')) + (hasExpSteps(q.exp_hi) ? ' • <span style="color:var(--success-text);">हिंदी ✓</span>' : ' • <span style="color:var(--warning-text);">हिंदी बाकी</span>') + '</div>' +
               '<div style="font-size:0.83rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(q.q) + '</div>' +
             '</div>' +
             '<div class="row" style="flex-shrink:0;">' +
@@ -5139,6 +5408,12 @@
           });
           row.querySelector('.del-btn').addEventListener('click', function () {
             openConfirm('Delete Question?', 'Remove this question permanently from your bank?', function () {
+              if (staticIdSet[q.id]) {
+                if (state.deletedBankIds.indexOf(q.id) === -1) state.deletedBankIds.push(q.id);
+                delete state.editedBankMap[q.id];
+              } else {
+                state.customQuestions = state.customQuestions.filter(function (x) { return x.id !== q.id; });
+              }
               state.questions = state.questions.filter(function (x) { return x.id !== q.id; });
               state.mistakes = state.mistakes.filter(function (x) { return x.id !== q.id; });
               state.bookmarks = state.bookmarks.filter(function (id) { return id !== q.id; });
@@ -5159,8 +5434,10 @@
         renderAdminFolderSelects();
         var list = byId('admin-folders-list');
         list.innerHTML = '';
+        var admCounts = {};
+        state.questions.forEach(function (q) { admCounts[q.chapter] = (admCounts[q.chapter] || 0) + 1; });
         state.folders.forEach(function (f) {
-          var cnt = state.questions.filter(function (q) { return q.chapter === f.name; }).length;
+          var cnt = admCounts[f.name] || 0;
           var row = document.createElement('div');
           row.className = 'admin-item-row';
           row.innerHTML =
@@ -5228,16 +5505,18 @@
               folder = { id: 'f-' + Date.now() + '-' + idx, name: chap, subject: item.subject || 'English', emoji: '📘', color: 'blue' };
               state.folders.push(folder);
             }
-            state.questions.unshift({
+            var impQ = {
               id: 'q-' + Date.now() + '-' + idx,
               subject: item.subject || folder.subject,
               chapter: folder.name,
               q: String(item.q).trim(),
               opts: item.opts.map(String),
-              ans: parseInt(item.ans, 10) || 0,
+              ans: (item.ans === null || item.ans === undefined || item.ans === '') ? null : (parseInt(item.ans, 10) || 0),
               exp_hi: item.exp_hi || {},
               exp: item.exp || {}
-            });
+            };
+            state.customQuestions.unshift(impQ);
+            state.questions.unshift(impQ);
             added += 1;
           });
           saveState();
@@ -5533,6 +5812,11 @@
           step3: byId('eq-s3').value.trim(),
           step4: byId('eq-s4').value.trim()
         };
+        if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
+        else {
+          var ci = state.customQuestions.findIndex(function (x) { return x.id === q.id; });
+          if (ci !== -1) state.customQuestions[ci] = clone(q);
+        }
         // Sync updated explanation into Mistake Bank if present
         state.mistakes.forEach(function (m) {
           if (m.id === q.id) {
@@ -5611,7 +5895,7 @@
         }
         var chapter = byId('adm-folder-select').value;
         var folder = state.folders.find(function (f) { return f.name === chapter; });
-        state.questions.unshift({
+        var newQ = {
           id: 'q-' + Date.now(),
           subject: folder ? folder.subject : 'English',
           chapter: chapter,
@@ -5630,7 +5914,9 @@
             step3: byId('adm-s3').value.trim(),
             step4: byId('adm-s4').value.trim()
           }
-        });
+        };
+        state.customQuestions.unshift(newQ);
+        state.questions.unshift(newQ);
         saveState();
         e.target.reset();
         byId('adm-raw-mcq').value = '';
@@ -5639,8 +5925,66 @@
         showToast('प्रश्न ' + chapter + ' में जुड़ गया!', 'success');
       });
 
-      byId('admin-q-folder-filter').addEventListener('change', renderAdminQuestions);
-      byId('admin-q-search').addEventListener('input', renderAdminQuestions);
+      byId('admin-q-folder-filter').addEventListener('change', function () { state.adminPage = 1; renderAdminQuestions(); });
+      byId('admin-q-status-filter').addEventListener('change', function () { state.adminPage = 1; renderAdminQuestions(); });
+      var admSearchTimer = null;
+      byId('admin-q-search').addEventListener('input', function () {
+        clearTimeout(admSearchTimer);
+        admSearchTimer = setTimeout(function () { state.adminPage = 1; renderAdminQuestions(); }, 120);
+      });
+      byId('admin-q-prev').addEventListener('click', function () { if (state.adminPage > 1) { state.adminPage -= 1; renderAdminQuestions(); } });
+      byId('admin-q-next').addEventListener('click', function () { state.adminPage += 1; renderAdminQuestions(); });
+
+      // Text fill-in input & Check Answer
+      byId('text-answer-input').addEventListener('input', function (e) {
+        var q = state.session[state.idx];
+        if (!q) return;
+        state.textDrafts[q.id] = e.target.value;
+      });
+      byId('text-check-btn').addEventListener('click', function () {
+        var q = state.session[state.idx];
+        if (!q || q.type !== 'text') return;
+        state.textDrafts[q.id] = byId('text-answer-input').value.trim();
+        if (!state.textDrafts[q.id]) { showToast('पहले अपना उत्तर टाइप करें।', 'error'); return; }
+        saveCurrentDraftSilently();
+        state.revealed[q.id] = true;
+        renderQuestion();
+      });
+
+      // Pending-answer AI solve button directly inside Quiz!
+      byId('quiz-ai-solve-btn').addEventListener('click', async function () {
+        var q = state.session[state.idx];
+        if (!q || q.type === 'text') return;
+        var btn = this;
+        if (!aiCfg.apiKey) {
+          var off = solveQuestionOffline(q.q, q.opts || []);
+          q.exp_hi = off.exp_hi;
+          if (off.ans !== null && off.ans !== undefined) q.ans = off.ans;
+          state.revealed[q.id] = true;
+          renderQuestion();
+          showToast(off.ans !== null ? 'ऑफ़लाइन नियम सुझाव दिखाया गया।' : 'लाइव AI हल के लिए Admin → AI सेटिंग्स में API Key डालें।', 'info');
+          return;
+        }
+        var orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-dot"></span> AI हल निकाल रहा है...';
+        try {
+          var res = await solveQuestionWithAI(q.q, q.opts || [], q.subject, q.chapter);
+          if (typeof res.ans === 'number' && res.ans >= 0 && res.ans < (q.opts || []).length) q.ans = res.ans;
+          if (hasExpSteps(res.exp_hi)) q.exp_hi = res.exp_hi;
+          if (hasExpSteps(res.exp_en)) q.exp = res.exp_en;
+          if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
+          saveState();
+          state.revealed[q.id] = true;
+          renderQuestion();
+          showToast('AI उत्तर व हिंदी व्याख्या सेव हो गई!', 'success');
+        } catch (err) {
+          showToast('AI हल विफल: ' + (err.message || err), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      });
 
       byId('copy-sample-json-btn').addEventListener('click', function () {
         var sample = '[{"chapter":"Verb","subject":"English","q":"One of my friends live in Delhi.","opts":["One of my friends","live in Delhi","very happily","No error"],"ans":1,"exp_hi":{"step1":"भाग (B) में बहुवचन क्रिया live गलत है।","step2":"One of + बहुवचन संज्ञा के साथ एकवचन क्रिया लगती है।","step3":"One of my friends lives in Delhi.","step4":"of के बाद वाली संज्ञा को छोड़कर One से क्रिया मिलाएँ।"},"exp":{"step1":"Plural verb live","step2":"One of takes singular verb","step3":"lives in Delhi","step4":"Check verb after One of"}}]';
@@ -5685,8 +6029,10 @@
 
       byId('reset-demo-btn').addEventListener('click', function () {
         openConfirm('Reset All Data?', 'Restore default 13 folders & 36 SSC/IBPS questions? This clears custom progress.', function () {
-          state.folders = clone(DEFAULT_FOLDERS);
-          state.questions = clone(SAMPLE_QUESTIONS);
+          state.customQuestions = [];
+          state.editedBankMap = {};
+          state.deletedBankIds = [];
+          rebuildMergedBank([]);
           state.mistakes = [];
           state.bookmarks = [];
           state.notes = {};
@@ -5722,8 +6068,8 @@
         var q = state.session[state.idx];
         if (!q) return;
         var k = e.key.toLowerCase();
-        var map = { '1': 0, '2': 1, '3': 2, '4': 3 };
-        if (map[k] !== undefined) {
+        var map = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+        if (map[k] !== undefined && q.type !== 'text' && q.opts && map[k] < q.opts.length) {
           if (state.isReviewMode) return;
           if (state.sessionMode !== 'exam' && state.saved[q.id]) return;
           state.answers[q.id] = map[k];
@@ -5947,7 +6293,11 @@
       // Batch AI Hindi Explanation Generator for Missing Questions
       byId('batch-cancel-btn').addEventListener('click', function () { batchCancelled = true; });
       byId('batch-ai-explain-btn').addEventListener('click', async function () {
-        var missing = state.questions.filter(function (q) { return !hasExpSteps(q.exp_hi); });
+        var targetFol = byId('admin-q-folder-filter').value || 'All';
+        var missing = state.questions.filter(function (q) {
+          if (targetFol !== 'All' && q.chapter !== targetFol) return false;
+          return q.type !== 'text' && Array.isArray(q.opts) && q.opts.length >= 2 && (!hasExpSteps(q.exp_hi) || !hasVerifiedAnswer(q));
+        }).slice(0, 50); // process up to 50 per click safely
         if (!missing.length) { showToast('सभी प्रश्नों में पहले से हिंदी व्याख्या है! ✓', 'success'); return; }
         if (!aiCfg.apiKey) { showToast('पहले ऊपर AI सेटिंग्स में API Key सेव करें।', 'error'); return; }
 
@@ -5968,8 +6318,10 @@
           try {
             var res = await solveQuestionWithAI(q.q, q.opts || [], q.subject, q.chapter);
             if (res && hasExpSteps(res.exp_hi)) {
+              if (!hasVerifiedAnswer(q) && typeof res.ans === 'number' && res.ans >= 0 && res.ans < (q.opts || []).length) q.ans = res.ans;
               q.exp_hi = res.exp_hi;
               if (!hasExpSteps(q.exp) && hasExpSteps(res.exp_en)) q.exp = res.exp_en;
+              if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
               done++;
             }
             saveState();
