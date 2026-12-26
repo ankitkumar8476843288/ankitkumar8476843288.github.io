@@ -2096,8 +2096,11 @@
           <h2 id="q-text" class="question-text"></h2>
 
           <div id="pending-ans-banner" class="pending-banner hidden">
-            <span>🤖 इस प्रश्न का उत्तर अभी बैंक में पेंडिंग है — अभ्यास करें या AI से हल निकालें।</span>
-            <button id="quiz-ai-solve-btn" type="button" class="btn-ai btn-anim" style="padding:5px 11px;font-size:0.74rem;">✨ AI से हल देखें</button>
+            <span>🤖 इस प्रश्न का उत्तर अभी बैंक में पेंडिंग है — ऑप्शन चुनकर सेव करें या AI से हल निकालें।</span>
+            <div class="row">
+              <button id="quiz-save-ans-btn" type="button" class="btn-success btn-anim" style="padding:5px 11px;font-size:0.74rem;">✅ चुना उत्तर सेव करें</button>
+              <button id="quiz-ai-solve-btn" type="button" class="btn-ai btn-anim" style="padding:5px 11px;font-size:0.74rem;">✨ AI से हल देखें</button>
+            </div>
           </div>
           <div id="text-answer-box" class="text-answer-box hidden">
             <label class="field-label" for="text-answer-input" style="margin:0;">अपना उत्तर टाइप करें (Fill in the blank / Question Tag)</label>
@@ -2434,8 +2437,30 @@
           <input id="ai-allow-students" type="checkbox" />
           <span>छात्रों को क्विज़ व्याख्या में <strong>"🤖 सरल हिंदी में समझाओ"</strong> बटन उपयोग करने की अनुमति दें</span>
         </label>
+        <div class="menu-divider" style="margin:4px 0;"></div>
+
+        <div class="stack-sm">
+          <div class="row-between">
+            <span style="font-size:0.86rem;font-weight:800;color:var(--accent-text);">☁️ फ्री Google Sheets Cloud Sync (सब छात्रों के उत्तर ऑनलाइन सेव हों!)</span>
+            <span id="cloud-sync-badge" class="ai-status-pill">Cloud Off (Local Save)</span>
+          </div>
+          <p style="font-size:0.74rem;color:var(--text-muted);line-height:1.45;">
+            अपनी Google Sheet का Apps Script Web App URL (<code>/exec</code>) यहाँ जोड़ें — छात्र जो भी प्रश्न हल या AI से चेक करेंगे, वे अपने-आप आपकी Google Sheet में सेव होंगे और आपकी Gemini API Key भी कोड में नहीं दिखेगी!
+          </p>
+          <div class="row" style="flex-wrap:nowrap;">
+            <input id="cloud-sync-url" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button id="cloud-save-btn" type="button" class="btn-primary btn-anim" style="white-space:nowrap;">Save</button>
+          </div>
+          <div class="row">
+            <button id="cloud-test-btn" type="button" class="btn-accent-soft btn-anim" style="font-size:0.76rem;padding:7px 11px;">🔌 Test Cloud</button>
+            <button id="cloud-pull-btn" type="button" class="btn-secondary btn-anim" style="font-size:0.76rem;padding:7px 11px;">☁️ Cloud से उत्तर लाएँ</button>
+            <a href="./google-apps-script-backend.gs" target="_blank" rel="noopener" class="btn-secondary btn-anim" style="font-size:0.76rem;padding:7px 11px;text-decoration:none;">📄 Apps Script कोड देखें</a>
+            <button id="export-solved-btn" type="button" class="btn-success btn-anim" style="font-size:0.76rem;padding:7px 12px;">⬇️ नए उत्तर JSON (<span id="solved-overlay-count">0</span>)</button>
+          </div>
+        </div>
+
         <p style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">
-          सुरक्षा नोट: यह ऑफ़लाइन सिंगल-फ़ाइल साइट है, इसलिए API Key केवल आपके लोकल ब्राउज़र (<code>localStorage</code>) में सेव होती है — सार्वजनिक वेबसाइट पर अपनी निजी key शेयर न करें। बिना key के भी नीचे <strong>ऑफ़लाइन स्मार्ट हल</strong> और <strong>फ्री प्रॉम्प्ट कॉपी/पेस्ट</strong> हमेशा काम करेंगे।
+          सुरक्षा नोट: यह ऑफ़लाइन सिंगल-फ़ाइल साइट है, इसलिए API Key केवल आपके लोकल ब्राउज़र (<code>localStorage</code>) में सेव होती है — सार्वजनिक वेबसाइट पर अपनी निजी key शेयर न करें। Google Sheets Apps Script से जोड़कर आप API Key को सुरक्षित रूप से सर्वर साइड पर छुपा सकते हैं।
         </p>
       </div>
 
@@ -3426,13 +3451,16 @@
         expLang: 'hi'      // 'hi' | 'en' | 'both' (Kiran explanation default Hindi!)
       };
 
+      // Paste your deployed Google Apps Script /exec URL here to enable global sync for ALL students:
+      var DEFAULT_CLOUD_SYNC_URL = '';
       var AI_KEY = 'ai_examguru_ai_cfg_v1';
       var aiCfg = {
         provider: 'gemini',
         model: 'gemini-helium',
         endpoint: '',
         apiKey: '',
-        allowStudentAi: false
+        allowStudentAi: false,
+        cloudUrl: DEFAULT_CLOUD_SYNC_URL
       };
       var batchCancelled = false;
 
@@ -3549,6 +3577,7 @@
             if (typeof ac.endpoint === 'string') aiCfg.endpoint = ac.endpoint.trim();
             if (typeof ac.apiKey === 'string') aiCfg.apiKey = ac.apiKey.trim();
             aiCfg.allowStudentAi = Boolean(ac.allowStudentAi);
+            if (typeof ac.cloudUrl === 'string') aiCfg.cloudUrl = ac.cloudUrl.trim() || DEFAULT_CLOUD_SYNC_URL;
           }
         } catch (err) {}
       }
@@ -3572,6 +3601,19 @@
         if (byId('ai-endpoint-wrap')) byId('ai-endpoint-wrap').classList.toggle('hidden', aiCfg.provider !== 'openai');
         if (byId('ai-api-key')) byId('ai-api-key').value = aiCfg.apiKey || '';
         if (byId('ai-allow-students')) byId('ai-allow-students').checked = Boolean(aiCfg.allowStudentAi);
+        if (byId('cloud-sync-url')) byId('cloud-sync-url').value = aiCfg.cloudUrl || '';
+        var cBadge = byId('cloud-sync-badge');
+        if (cBadge) {
+          if (aiCfg.cloudUrl) {
+            cBadge.className = 'ai-status-pill ok';
+            cBadge.textContent = '✓ Cloud Sync Active';
+          } else {
+            cBadge.className = 'ai-status-pill warn';
+            cBadge.textContent = 'Local Save Only';
+          }
+        }
+        var ovCnt = Object.keys(state.editedBankMap || {}).length + (state.customQuestions || []).length;
+        if (byId('solved-overlay-count')) byId('solved-overlay-count').textContent = String(ovCnt);
       }
       function savePrefs() {
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (err) {}
@@ -4640,6 +4682,99 @@
           'JSON फ़ॉर्मेट:\n{"ans": 0, "confidence": "High", "exp_hi": {"step1": "त्रुटि/अवधारणा", "step2": "नियम/सूत्र", "step3": "सही वाक्य/हल", "step4": "परीक्षा ट्रिक"}, "exp_en": {"step1": "...", "step2": "...", "step3": "...", "step4": "..."}}';
       }
 
+      /* ---------------- GOOGLE SHEETS CLOUD SYNC HELPERS ---------------- */
+      function getActiveCloudUrl() {
+        return String(aiCfg.cloudUrl || DEFAULT_CLOUD_SYNC_URL || '').trim();
+      }
+      function updateOverlayCounter() {
+        var el = byId('solved-overlay-count');
+        if (el) el.textContent = String(Object.keys(state.editedBankMap || {}).length + (state.customQuestions || []).length);
+      }
+      async function saveAnswerToCloud(q, source) {
+        var url = getActiveCloudUrl();
+        if (!url || !q || !q.id) return false;
+        try {
+          // Use text/plain to avoid CORS preflight OPTIONS failure on Google Apps Script Web Apps
+          var resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save',
+              id: q.id,
+              chapter: q.chapter || '',
+              q: q.q || '',
+              ans: (typeof q.ans === 'number') ? q.ans : null,
+              ansText: q.ansText || '',
+              exp_hi: q.exp_hi || {},
+              exp: q.exp || {},
+              source: source || 'student'
+            })
+          });
+          var data = await resp.json().catch(function () { return {}; });
+          return Boolean(data.ok);
+        } catch (err) {
+          console.warn('Cloud save skipped:', err);
+          return false;
+        }
+      }
+      async function aiSolveViaCloud(q) {
+        var url = getActiveCloudUrl();
+        if (!url) throw new Error('Cloud URL not set');
+        var resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'ai_solve',
+            id: q.id,
+            chapter: q.chapter || '',
+            subject: q.subject || 'English',
+            q: q.q || '',
+            opts: q.opts || []
+          })
+        });
+        var data = await resp.json().catch(function () { return {}; });
+        if (!data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+        return data; // { ok, cached, result }
+      }
+      async function pullAnswersFromCloud(silent) {
+        var url = getActiveCloudUrl();
+        if (!url) { if (!silent) showToast('पहले Cloud Sync URL सेव करें।', 'error'); return 0; }
+        try {
+          var sep = url.indexOf('?') === -1 ? '?' : '&';
+          var resp = await fetch(url + sep + 'action=all');
+          var data = await resp.json().catch(function () { return {}; });
+          if (!data.ok || !data.answers) throw new Error(data.error || 'Invalid cloud response');
+          var map = data.answers;
+          var updated = 0;
+          var qById = {};
+          state.questions.forEach(function (q) { qById[q.id] = q; });
+          Object.keys(map).forEach(function (id) {
+            var row = map[id];
+            var q = qById[id];
+            if (!q) return;
+            var changed = false;
+            if (typeof row.ans === 'number' && row.ans >= 0 && row.ans < (q.opts || []).length) { q.ans = row.ans; changed = true; }
+            if (row.ansText && !q.ansText) { q.ansText = row.ansText; changed = true; }
+            if (hasExpSteps(row.exp_hi)) { q.exp_hi = row.exp_hi; changed = true; }
+            if (hasExpSteps(row.exp)) { q.exp = row.exp; changed = true; }
+            if (changed) {
+              state.editedBankMap[id] = clone(q);
+              updated++;
+            }
+          });
+          if (updated > 0) {
+            saveState();
+            updateOverlayCounter();
+            renderAll();
+          }
+          if (!silent) showToast('Cloud से ' + updated + ' उत्तर सिंक हुए!', 'success');
+          return updated;
+        } catch (err) {
+          if (!silent) showToast('Cloud Pull विफल: ' + (err.message || err), 'error');
+          return 0;
+        }
+      }
+
       /* ---------------- QUIZ RENDERING ---------------- */
       function renderPalette() {
         var grid = byId('palette-grid');
@@ -5479,6 +5614,28 @@
         var status = byId('import-status');
         try {
           var payload = JSON.parse(rawText);
+          // Support merging tiny Solved-Answers Overlay JSON seamlessly!
+          if (payload && payload.editedBankMap && typeof payload.editedBankMap === 'object') {
+            var mergedCnt = 0;
+            Object.keys(payload.editedBankMap).forEach(function (id) {
+              state.editedBankMap[id] = payload.editedBankMap[id];
+              mergedCnt++;
+            });
+            if (Array.isArray(payload.customQuestions)) {
+              var cSeen = {};
+              state.customQuestions.forEach(function (c) { cSeen[c.id] = true; });
+              payload.customQuestions.forEach(function (cq) {
+                if (cq && cq.id && !cSeen[cq.id]) { cSeen[cq.id] = true; state.customQuestions.unshift(cq); mergedCnt++; }
+              });
+            }
+            rebuildMergedBank(state.folders);
+            saveState();
+            updateOverlayCounter();
+            renderAll();
+            status.textContent = 'Merged ' + mergedCnt + ' saved answers/edits!';
+            showToast(mergedCnt + ' सेव किए उत्तर मर्ज हो गए!', 'success');
+            return;
+          }
           var arr = Array.isArray(payload) ? payload : (Array.isArray(payload.questions) ? payload.questions : null);
           if (!arr) throw new Error('Expected array');
           var fallback = byId('import-fallback-folder').value;
@@ -5817,6 +5974,8 @@
           var ci = state.customQuestions.findIndex(function (x) { return x.id === q.id; });
           if (ci !== -1) state.customQuestions[ci] = clone(q);
         }
+        saveAnswerToCloud(q, 'admin-edit');
+        updateOverlayCounter();
         // Sync updated explanation into Mistake Bank if present
         state.mistakes.forEach(function (m) {
           if (m.id === q.id) {
@@ -5951,21 +6110,74 @@
         renderQuestion();
       });
 
-      // Pending-answer AI solve button directly inside Quiz!
+      // Student manual save button on Pending-Answer MCQ!
+      byId('quiz-save-ans-btn').addEventListener('click', async function () {
+        var q = state.session[state.idx];
+        if (!q || q.type === 'text') return;
+        var pick = state.answers[q.id];
+        if (pick === undefined) { showToast('पहले कोई एक ऑप्शन (A–E) चुनें।', 'error'); return; }
+        q.ans = pick;
+        if (!hasExpSteps(q.exp_hi)) {
+          var offHint = solveQuestionOffline(q.q, q.opts || []);
+          if (offHint && offHint.ans === pick) q.exp_hi = offHint.exp_hi;
+        }
+        if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
+        else {
+          var ci = state.customQuestions.findIndex(function (x) { return x.id === q.id; });
+          if (ci !== -1) state.customQuestions[ci] = clone(q);
+        }
+        saveState();
+        updateOverlayCounter();
+        state.revealed[q.id] = true;
+        renderQuestion();
+        var synced = await saveAnswerToCloud(q, 'student');
+        showToast(synced ? 'उत्तर Cloud व आपके ब्राउज़र में सेव हुआ! ✓' : 'उत्तर सेव हुआ! (Admin → नए उत्तर JSON से डाउनलोड करें)', 'success');
+      });
+
+      // Pending-answer AI solve: 1) Cloud Proxy (hidden key + shared Sheet cache) -> 2) Local Admin Key -> 3) Offline
       byId('quiz-ai-solve-btn').addEventListener('click', async function () {
         var q = state.session[state.idx];
         if (!q || q.type === 'text') return;
         var btn = this;
+        var orig = btn.innerHTML;
+        if (getActiveCloudUrl()) {
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner-dot"></span> Cloud AI हल ला रहा है...';
+          try {
+            var cloudRes = await aiSolveViaCloud(q);
+            var r = cloudRes.result || {};
+            if (typeof r.ans === 'number' && r.ans >= 0 && r.ans < (q.opts || []).length) q.ans = r.ans;
+            if (hasExpSteps(r.exp_hi)) q.exp_hi = r.exp_hi;
+            if (hasExpSteps(r.exp || r.exp_en)) q.exp = r.exp || r.exp_en;
+            if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
+            saveState();
+            updateOverlayCounter();
+            state.revealed[q.id] = true;
+            renderQuestion();
+            showToast(cloudRes.cached ? 'Cloud से सेव किया हुआ उत्तर तुरंत मिला! ✓' : 'AI उत्तर मिला और Google Sheet में सेव हो गया! ✓', 'success');
+            return;
+          } catch (err) {
+            showToast('Cloud AI: ' + (err.message || err), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+          if (!aiCfg.apiKey) return;
+        }
         if (!aiCfg.apiKey) {
           var off = solveQuestionOffline(q.q, q.opts || []);
           q.exp_hi = off.exp_hi;
-          if (off.ans !== null && off.ans !== undefined) q.ans = off.ans;
+          if (off.ans !== null && off.ans !== undefined) {
+            q.ans = off.ans;
+            if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
+            saveState();
+            updateOverlayCounter();
+          }
           state.revealed[q.id] = true;
           renderQuestion();
-          showToast(off.ans !== null ? 'ऑफ़लाइन नियम सुझाव दिखाया गया।' : 'लाइव AI हल के लिए Admin → AI सेटिंग्स में API Key डालें।', 'info');
+          showToast(off.ans !== null ? 'ऑफ़लाइन नियम सुझाव सेव हुआ।' : 'Cloud Sync URL या API Key जोड़ने पर AI हर प्रश्न हल करके सेव करेगा।', 'info');
           return;
         }
-        var orig = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-dot"></span> AI हल निकाल रहा है...';
         try {
@@ -5975,8 +6187,10 @@
           if (hasExpSteps(res.exp_en)) q.exp = res.exp_en;
           if (staticIdSet[q.id]) state.editedBankMap[q.id] = clone(q);
           saveState();
+          updateOverlayCounter();
           state.revealed[q.id] = true;
           renderQuestion();
+          saveAnswerToCloud(q, 'admin-ai');
           showToast('AI उत्तर व हिंदी व्याख्या सेव हो गई!', 'success');
         } catch (err) {
           showToast('AI हल विफल: ' + (err.message || err), 'error');
@@ -5984,6 +6198,45 @@
           btn.disabled = false;
           btn.innerHTML = orig;
         }
+      });
+
+      // Cloud Sync Admin Buttons & Solved-Answers JSON Export
+      byId('cloud-save-btn').addEventListener('click', function () {
+        aiCfg.cloudUrl = byId('cloud-sync-url').value.trim();
+        saveAiCfg();
+        showToast(aiCfg.cloudUrl ? 'Cloud Sync URL सेव हो गया!' : 'Cloud Sync बंद कर दिया गया।', 'success');
+      });
+      byId('cloud-test-btn').addEventListener('click', async function () {
+        var url = byId('cloud-sync-url').value.trim();
+        if (!url) { showToast('पहले Apps Script /exec URL पेस्ट करें।', 'error'); return; }
+        try {
+          var sep = url.indexOf('?') === -1 ? '?' : '&';
+          var r = await fetch(url + sep + 'action=ping');
+          var d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Failed');
+          aiCfg.cloudUrl = url;
+          saveAiCfg();
+          showToast('Cloud जुड़ा हुआ है! सेव उत्तर: ' + d.count + (d.aiReady ? ' • AI Ready ✓' : ''), 'success');
+        } catch (err) {
+          showToast('Cloud कनेक्शन फेल: ' + (err.message || err), 'error');
+        }
+      });
+      byId('cloud-pull-btn').addEventListener('click', function () { pullAnswersFromCloud(false); });
+      byId('export-solved-btn').addEventListener('click', function () {
+        var ov = {
+          type: 'examguru_overlay',
+          exportedAt: new Date().toISOString(),
+          count: Object.keys(state.editedBankMap || {}).length + (state.customQuestions || []).length,
+          editedBankMap: state.editedBankMap || {},
+          customQuestions: state.customQuestions || []
+        };
+        var blob = new Blob([JSON.stringify(ov, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'ai-examguru-solved-answers.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        showToast(ov.count + ' नए/अपडेट उत्तर JSON डाउनलोड हुआ!', 'success');
       });
 
       byId('copy-sample-json-btn').addEventListener('click', function () {
@@ -6345,6 +6598,9 @@
       applyPrefs();
       renderAll();
       switchTab('practice');
+      if (getActiveCloudUrl()) {
+        pullAnswersFromCloud(true);
+      }
     });
   </script>
 </body>
