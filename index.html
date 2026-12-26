@@ -5,7 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="AI ExamGuru — Free smart practice app for SSC CGL, CHSL, MTS, GD, IBPS PO & Clerk exams with chapter folders, mock timer, negative marking, mistake bank, bookmarks, cheat sheets, Night Mode and Eye Care Mode." />
   <title>AI ExamGuru — SSC &amp; IBPS Smart Practice</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d4ed8'/%3E%3Cpath d='M32 16L12 26l20 10 20-10L32 16zm-13 15v9c0 4 6 8 13 8s13-4 13-8v-9l-13 6.5L19 31z' fill='%23fff'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI ExamGuru" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI ExamGuru" />
+  <meta property="og:title" content="AI ExamGuru — SSC & IBPS Smart Practice (6,600+ Free Questions)" />
+  <meta property="og:description" content="मुफ़्त SSC CGL, CHSL, MTS, GD और IBPS अभ्यास ऐप — किरण-स्टाइल 4-स्टेप हिंदी व्याख्या, Mock Exam, नेगेटिव मार्किंग, Night & Eye Care Mode और ऑफ़लाइन PWA सपोर्ट।" />
+  <meta property="og:url" content="https://ankitkumar8476843288.github.io/" />
+  <meta property="og:image" content="https://ankitkumar8476843288.github.io/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI ExamGuru — SSC & IBPS Smart Practice" />
+  <meta name="twitter:description" content="6,600+ SSC & IBPS questions with Kiran-style 4-step Hindi explanations, Mock Exam mode, Night Mode & Eye Care Mode." />
+  <meta name="twitter:image" content="https://ankitkumar8476843288.github.io/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1796,6 +1815,9 @@
         </div>
 
         <div class="header-actions">
+          <button id="pwa-install-btn" type="button" class="header-pill btn-anim hidden" style="background:rgba(255,255,255,0.22);" title="Install AI ExamGuru on phone">
+            📲 <span class="streak-label">Install</span>
+          </button>
           <button id="lang-toggle-btn" type="button" class="header-pill lang-btn btn-anim" title="Switch language / भाषा बदलें">
             हि / EN
           </button>
@@ -2096,7 +2118,7 @@
           <h2 id="q-text" class="question-text"></h2>
 
           <div id="pending-ans-banner" class="pending-banner hidden">
-            <span>🤖 इस प्रश्न का उत्तर अभी बैंक में पेंडिंग है — ऑप्शन चुनकर सेव करें या AI से हल निकालें।</span>
+            <span>🤖 इस प्रश्न का उत्तर अभी अपडेट हो रहा है — अभ्यास करें, सेव करें या AI हल देखें।</span>
             <div class="row">
               <button id="quiz-save-ans-btn" type="button" class="btn-success btn-anim" style="padding:5px 11px;font-size:0.74rem;">✅ चुना उत्तर सेव करें</button>
               <button id="quiz-ai-solve-btn" type="button" class="btn-ai btn-anim" style="padding:5px 11px;font-size:0.74rem;">✨ AI से हल देखें</button>
@@ -2439,28 +2461,13 @@
         </label>
         <div class="menu-divider" style="margin:4px 0;"></div>
 
-        <div class="stack-sm">
-          <div class="row-between">
-            <span style="font-size:0.86rem;font-weight:800;color:var(--accent-text);">☁️ फ्री Google Sheets Cloud Sync (सब छात्रों के उत्तर ऑनलाइन सेव हों!)</span>
-            <span id="cloud-sync-badge" class="ai-status-pill">Cloud Off (Local Save)</span>
-          </div>
-          <p style="font-size:0.74rem;color:var(--text-muted);line-height:1.45;">
-            अपनी Google Sheet का Apps Script Web App URL (<code>/exec</code>) यहाँ जोड़ें — छात्र जो भी प्रश्न हल या AI से चेक करेंगे, वे अपने-आप आपकी Google Sheet में सेव होंगे और आपकी Gemini API Key भी कोड में नहीं दिखेगी!
-          </p>
-          <div class="row" style="flex-wrap:nowrap;">
-            <input id="cloud-sync-url" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
-            <button id="cloud-save-btn" type="button" class="btn-primary btn-anim" style="white-space:nowrap;">Save</button>
-          </div>
-          <div class="row">
-            <button id="cloud-test-btn" type="button" class="btn-accent-soft btn-anim" style="font-size:0.76rem;padding:7px 11px;">🔌 Test Cloud</button>
-            <button id="cloud-pull-btn" type="button" class="btn-secondary btn-anim" style="font-size:0.76rem;padding:7px 11px;">☁️ Cloud से उत्तर लाएँ</button>
-            <a href="./google-apps-script-backend.gs" target="_blank" rel="noopener" class="btn-secondary btn-anim" style="font-size:0.76rem;padding:7px 11px;text-decoration:none;">📄 Apps Script कोड देखें</a>
-            <button id="export-solved-btn" type="button" class="btn-success btn-anim" style="font-size:0.76rem;padding:7px 12px;">⬇️ नए उत्तर JSON (<span id="solved-overlay-count">0</span>)</button>
-          </div>
+        <div class="row-between" style="background:var(--bg-surface-2);padding:10px 12px;border-radius:14px;border:1px solid var(--border);">
+          <span style="font-size:0.76rem;color:var(--text-secondary);font-weight:600;">नए जोड़े गए या अपडेट किए गए उत्तरों का छोटा बैकअप डाउनलोड करें:</span>
+          <button id="export-solved-btn" type="button" class="btn-success btn-anim" style="font-size:0.76rem;padding:7px 12px;">⬇️ नए उत्तर JSON (<span id="solved-overlay-count">0</span>)</button>
         </div>
 
         <p style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">
-          सुरक्षा नोट: यह ऑफ़लाइन सिंगल-फ़ाइल साइट है, इसलिए API Key केवल आपके लोकल ब्राउज़र (<code>localStorage</code>) में सेव होती है — सार्वजनिक वेबसाइट पर अपनी निजी key शेयर न करें। Google Sheets Apps Script से जोड़कर आप API Key को सुरक्षित रूप से सर्वर साइड पर छुपा सकते हैं।
+          सुरक्षा नोट: यह ऑफ़लाइन साइट है — API Key केवल आपके लोकल ब्राउज़र (<code>localStorage</code>) में सेव होती है। सार्वजनिक रूप से शेयर करने से पहले निजी Key हटाना न भूलें।
         </p>
       </div>
 
@@ -3601,17 +3608,7 @@
         if (byId('ai-endpoint-wrap')) byId('ai-endpoint-wrap').classList.toggle('hidden', aiCfg.provider !== 'openai');
         if (byId('ai-api-key')) byId('ai-api-key').value = aiCfg.apiKey || '';
         if (byId('ai-allow-students')) byId('ai-allow-students').checked = Boolean(aiCfg.allowStudentAi);
-        if (byId('cloud-sync-url')) byId('cloud-sync-url').value = aiCfg.cloudUrl || '';
-        var cBadge = byId('cloud-sync-badge');
-        if (cBadge) {
-          if (aiCfg.cloudUrl) {
-            cBadge.className = 'ai-status-pill ok';
-            cBadge.textContent = '✓ Cloud Sync Active';
-          } else {
-            cBadge.className = 'ai-status-pill warn';
-            cBadge.textContent = 'Local Save Only';
-          }
-        }
+        /* Cloud Sync UI removed for simplicity */
         var ovCnt = Object.keys(state.editedBankMap || {}).length + (state.customQuestions || []).length;
         if (byId('solved-overlay-count')) byId('solved-overlay-count').textContent = String(ovCnt);
       }
@@ -3751,13 +3748,13 @@
             state.dailyGoal = Number(p.dailyGoal || 20);
             state.announcement = String(p.announcement || '');
             state.adminPin = String(p.adminPin || '');
-          } else {
-            state.announcement = '🎉 6,600+ SSC & IBPS प्रश्न लाइव! 2,600+ उत्तर-सहित प्रश्न और 1,650+ किरण-स्टाइल हिंदी व्याख्या तैयार हैं।';
           }
         } catch (err) {}
         rebuildMergedBank(savedFolders);
-        if (!state.announcement) {
-          state.announcement = '🎉 6,600+ SSC & IBPS प्रश्न लाइव! 2,600+ उत्तर-सहित प्रश्न और 1,650+ किरण-स्टाइल हिंदी व्याख्या तैयार हैं।';
+        if (!state.announcement || state.announcement.indexOf('6,600+ SSC & IBPS प्रश्न लाइव') !== -1) {
+          var vCnt = state.questions.filter(hasVerifiedAnswer).length;
+          var hCnt = state.questions.filter(function (q) { return hasExpSteps(q.exp_hi); }).length;
+          state.announcement = '🎉 ' + state.questions.length.toLocaleString('en-IN') + ' SSC & IBPS प्रश्न लाइव! ' + vCnt.toLocaleString('en-IN') + ' उत्तर-सहित प्रश्न और ' + hCnt.toLocaleString('en-IN') + ' किरण हिंदी व्याख्या तैयार हैं।';
         }
         backfillBuiltinHindi();
       }
@@ -6131,7 +6128,7 @@
         state.revealed[q.id] = true;
         renderQuestion();
         var synced = await saveAnswerToCloud(q, 'student');
-        showToast(synced ? 'उत्तर Cloud व आपके ब्राउज़र में सेव हुआ! ✓' : 'उत्तर सेव हुआ! (Admin → नए उत्तर JSON से डाउनलोड करें)', 'success');
+        showToast('उत्तर सेव हुआ! (Admin → नए उत्तर JSON से बैकअप डाउनलोड करें)', 'success');
       });
 
       // Pending-answer AI solve: 1) Cloud Proxy (hidden key + shared Sheet cache) -> 2) Local Admin Key -> 3) Offline
@@ -6200,28 +6197,7 @@
         }
       });
 
-      // Cloud Sync Admin Buttons & Solved-Answers JSON Export
-      byId('cloud-save-btn').addEventListener('click', function () {
-        aiCfg.cloudUrl = byId('cloud-sync-url').value.trim();
-        saveAiCfg();
-        showToast(aiCfg.cloudUrl ? 'Cloud Sync URL सेव हो गया!' : 'Cloud Sync बंद कर दिया गया।', 'success');
-      });
-      byId('cloud-test-btn').addEventListener('click', async function () {
-        var url = byId('cloud-sync-url').value.trim();
-        if (!url) { showToast('पहले Apps Script /exec URL पेस्ट करें।', 'error'); return; }
-        try {
-          var sep = url.indexOf('?') === -1 ? '?' : '&';
-          var r = await fetch(url + sep + 'action=ping');
-          var d = await r.json();
-          if (!d.ok) throw new Error(d.error || 'Failed');
-          aiCfg.cloudUrl = url;
-          saveAiCfg();
-          showToast('Cloud जुड़ा हुआ है! सेव उत्तर: ' + d.count + (d.aiReady ? ' • AI Ready ✓' : ''), 'success');
-        } catch (err) {
-          showToast('Cloud कनेक्शन फेल: ' + (err.message || err), 'error');
-        }
-      });
-      byId('cloud-pull-btn').addEventListener('click', function () { pullAnswersFromCloud(false); });
+      // Solved-Answers JSON Export (local-first, zero backend needed)
       byId('export-solved-btn').addEventListener('click', function () {
         var ov = {
           type: 'examguru_overlay',
@@ -6598,8 +6574,27 @@
       applyPrefs();
       renderAll();
       switchTab('practice');
-      if (getActiveCloudUrl()) {
-        pullAnswersFromCloud(true);
+      /* ---------------- PWA INSTALL & OFFLINE SERVICE WORKER ---------------- */
+      var deferredPrompt = null;
+      var installBtn = byId('pwa-install-btn');
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice.catch(function () {});
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+        });
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
       }
     });
   </script>
