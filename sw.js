@@ -1,5 +1,5 @@
 /* AI ExamGuru — Offline-First Service Worker */
-var CACHE_NAME = 'ai-examguru-v3-batch1';
+var CACHE_NAME = 'ai-examguru-v4-complete';
 var CORE_ASSETS = [
   './',
   './index.html',
